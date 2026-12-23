@@ -123,6 +123,60 @@ tasks:
     desc: Check the protobuf definitions for breaking changes against main
     cmd: go tool buf breaking --against '.git#branch=main'
 
+  icons:
+    desc: Regenerate the application icons from mobile/assets/icon/ic_launcher.svg
+    # Requires rsvg-convert (librsvg) and magick (ImageMagick 7).
+    #
+    # The glyph is trimmed to its ink bounding box before being scaled, so the
+    # padding the source SVG carries internally does not end up baked into the
+    # output at a different scale for every target. Ratios and the background
+    # colour match cbt and todo-cli, so the applications sit together consistently.
+    vars:
+      SVG: mobile/assets/icon/ic_launcher.svg
+      BACKGROUND: "#009688"
+      # Fraction of the canvas the glyph's larger dimension occupies.
+      FOREGROUND_RATIO: "0.567"
+      ICON_RATIO: "0.833"
+      RES: mobile/android/app/src/main/res
+      MACOS: mobile/macos/Runner/Assets.xcassets/AppIcon.appiconset
+    cmds:
+      - |
+        set -eu
+        work=$(mktemp -d)
+        trap 'rm -rf "$work"' EXIT
+
+        # Render once at high resolution and trim to the ink, so every target
+        # is scaled from the same source rather than re-rendered at each size.
+        rsvg-convert -w 2048 -h 2048 "{{.SVG}}" -o "$work/full.png"
+        magick "$work/full.png" -trim +repage "$work/glyph.png"
+
+        # compose <canvas> <ratio> <background> <output>
+        compose() {
+          size=$1; ratio=$2; background=$3; output=$4
+          glyph=$(awk -v s="$size" -v r="$ratio" 'BEGIN { printf "%d", (s * r) + 0.5 }')
+          magick "$work/glyph.png"             -resize "${glyph}x${glyph}"             -background "$background" -gravity center -extent "${size}x${size}"             -define png:color-type=6 "$output"
+        }
+
+        # Adaptive icon foreground: transparent, masked and inset by the
+        # adaptive-icon XML at display time.
+        for pair in mdpi:108 hdpi:162 xhdpi:216 xxhdpi:324 xxxhdpi:432; do
+          density=${pair%%:*}; size=${pair##*:}
+          compose "$size" "{{.FOREGROUND_RATIO}}" none "{{.RES}}/drawable-$density/ic_launcher_foreground.png"
+        done
+
+        # Legacy launcher icons, used below API 26 where there is no adaptive
+        # icon to composite.
+        for pair in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+          density=${pair%%:*}; size=${pair##*:}
+          compose "$size" "{{.ICON_RATIO}}" "{{.BACKGROUND}}" "{{.RES}}/mipmap-$density/ic_launcher.png"
+          cp "{{.RES}}/mipmap-$density/ic_launcher.png" "{{.RES}}/mipmap-$density/ic_launcher_round.png"
+        done
+
+        for size in 16 32 64 128 256 512 1024; do
+          compose "$size" "{{.ICON_RATIO}}" "{{.BACKGROUND}}" "{{.MACOS}}/app_icon_$size.png"
+        done
+
+
   serve:
     desc: Run a local server against a scratch database
     cmd: OTEL_SDK_DISABLED=true go run . serve --port 18080 --database /tmp/blood-test-dev.db
