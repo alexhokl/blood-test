@@ -125,5 +125,6 @@ task serve       # local server on :18080 against /tmp/blood-test-dev.db
 task flutter-test
 ```
 
-Releases are tags (`vX.Y.Z`). Cloud Build (`cloudbuild.yaml`) runs the Go
-tests, then builds and pushes the image and a signed APK.
+Releases are tags `0.1.x`, created with `task tag`. Cloud Build
+(`cloudbuild.yaml`) runs the Go tests, then builds and pushes the image and a
+signed APK.

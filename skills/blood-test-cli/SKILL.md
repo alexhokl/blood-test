@@ -96,8 +96,15 @@ rejected.
   Positive`, use `value_text` (keep the printed form).
 - **Reference range**: `text` as printed. Set `low` and `high` when the range
   has numeric bounds (`40 - 129` → low 40, high 129; `<5.2` or `=<21.0` →
-  high only; `>1.6` → low only). Leave them out for interpretation tables.
-- **Flags** the lab printed next to a value (`H`, `L`, `*`) go in `lab_flag`.
+  high only; `>1.6` → low only). When a lab prints only interpretation bands
+  (desirable, borderline, high), use the desirable, optimal or normal band.
+- **Units**: write the same unit the same way across labs so a trend stays
+  one series: `10^9/L` for `x10⁹/L`, `U/L` for `IU/L`. Different units (`%`
+  and `L/L` for haematocrit) stay different.
+- **Flags** the lab printed next to a value go in `lab_flag`: `↑` and `↓` for
+  arrows, otherwise as printed (`H`, `L`, `*`).
+- **Earlier draws** that have no document of their own get a `notes` line
+  saying so, and no `source_file`.
 - **Times** carry the zone offset of the lab (`+08:00` in Hong Kong).
 - When OCR leaves a value or column assignment uncertain, check the page
   image. If it is still unclear, leave the result out and list it for the
