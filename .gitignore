@@ -1,0 +1,13 @@
+# Build artefacts
+/blood-test
+coverage.out
+coverage.html
+
+# Local development database and Tailscale state
+*.db
+tailscale-state/
+
+# Real results live outside the repository (see AGENTS.md). These patterns
+# guard against copying an import file or an export in by mistake.
+blood_test*.json
+export*.json

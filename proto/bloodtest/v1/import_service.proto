@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package bloodtest.v1;
+
+import "bloodtest/v1/types.proto";
+
+// ImportService loads a batch of tests and reports in one transaction. The
+// JSON form of ImportReportsRequest is the file format of the CLI's import
+// and export commands.
+service ImportService {
+  // ImportReports upserts the tests, then merges each report into the one
+  // with the same lab and lab number: a missing report is created, and an
+  // existing one gains only the results for tests it does not hold yet.
+  // Importing the same request twice changes nothing.
+  rpc ImportReports(ImportReportsRequest) returns (ImportReportsResponse);
+}
+
+message ImportReportsRequest {
+  repeated Test tests = 1;
+  repeated Report reports = 2;
+}
+
+message ImportReportsResponse {
+  uint32 tests_upserted = 1;
+  uint32 reports_created = 2;
+  uint32 reports_merged = 3;
+  uint32 results_added = 4;
+  uint32 results_skipped = 5;
+}

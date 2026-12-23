@@ -1,0 +1,63 @@
+syntax = "proto3";
+
+package bloodtest.v1;
+
+import "bloodtest/v1/types.proto";
+import "google/protobuf/timestamp.proto";
+
+// ReportService manages reports of the calling user.
+service ReportService {
+  // CreateReport creates a report together with its results.
+  rpc CreateReport(CreateReportRequest) returns (CreateReportResponse);
+  // GetReport returns a report with its results.
+  rpc GetReport(GetReportRequest) returns (GetReportResponse);
+  // ListReports returns reports with their results, oldest first.
+  rpc ListReports(ListReportsRequest) returns (ListReportsResponse);
+  // UpdateReport replaces the header fields of a report; results are left
+  // alone (use ResultService for them).
+  rpc UpdateReport(UpdateReportRequest) returns (UpdateReportResponse);
+  // DeleteReport deletes a report and its results.
+  rpc DeleteReport(DeleteReportRequest) returns (DeleteReportResponse);
+}
+
+message CreateReportRequest {
+  Report report = 1;
+}
+
+message CreateReportResponse {
+  Report report = 1;
+}
+
+message GetReportRequest {
+  uint64 id = 1;
+}
+
+message GetReportResponse {
+  Report report = 1;
+}
+
+message ListReportsRequest {
+  // From limits the list to reports collected at or after this time.
+  google.protobuf.Timestamp from = 1;
+  // To limits the list to reports collected at or before this time.
+  google.protobuf.Timestamp to = 2;
+}
+
+message ListReportsResponse {
+  repeated Report reports = 1;
+}
+
+message UpdateReportRequest {
+  // Report carries the id of the report to update and its new header fields.
+  Report report = 1;
+}
+
+message UpdateReportResponse {
+  Report report = 1;
+}
+
+message DeleteReportRequest {
+  uint64 id = 1;
+}
+
+message DeleteReportResponse {}

@@ -1,0 +1,75 @@
+syntax = "proto3";
+
+package bloodtest.v1;
+
+import "google/protobuf/timestamp.proto";
+
+// Test is an entry of the test catalogue, such as LDL cholesterol. Results
+// refer to a test by its code, so the same measurement lines up across labs
+// that print it under different names.
+message Test {
+  // Code is the canonical identifier, lower snake case (e.g. ldl_cholesterol).
+  string code = 1;
+  // Name is the display name (e.g. "LDL Cholesterol").
+  string name = 2;
+  // Panel groups related tests (e.g. "Lipid Profile").
+  string panel = 3;
+  // Aliases are other names labs print for this test.
+  repeated string aliases = 4;
+}
+
+// ReferenceRange is the range a lab printed next to a result. Ranges change
+// over time, so each result carries its own.
+message ReferenceRange {
+  // Low is the lower bound, inclusive, when the range has one.
+  optional double low = 1;
+  // High is the upper bound, inclusive, when the range has one.
+  optional double high = 2;
+  // Text is the range as printed (e.g. "<5.2" or "40 - 129").
+  string text = 3;
+}
+
+// ResultStatus compares a numeric value with its reference range.
+enum ResultStatus {
+  // The status cannot be determined: no numeric value or no bound.
+  RESULT_STATUS_UNSPECIFIED = 0;
+  RESULT_STATUS_NORMAL = 1;
+  RESULT_STATUS_LOW = 2;
+  RESULT_STATUS_HIGH = 3;
+}
+
+// Result is one measured value in a report.
+message Result {
+  uint64 id = 1;
+  uint64 report_id = 2;
+  // TestCode refers to Test.code.
+  string test_code = 3;
+  // ValueNumber is set for numeric results.
+  optional double value_number = 4;
+  // ValueText holds a qualitative result (e.g. "A Positive"), or the value
+  // as printed when it is not a plain number (e.g. "<0.3").
+  string value_text = 5;
+  // Unit as reported (e.g. "mmol/L").
+  string unit = 6;
+  ReferenceRange reference = 7;
+  // LabFlag is the flag the lab printed, if any (e.g. "H").
+  string lab_flag = 8;
+  string comment = 9;
+  // Status is computed by the server from value_number and reference; it is
+  // ignored on input.
+  ResultStatus status = 10;
+}
+
+// Report is one blood draw, identified by its lab and lab number.
+message Report {
+  uint64 id = 1;
+  string lab = 2;
+  string lab_number = 3;
+  string specimen = 4;
+  google.protobuf.Timestamp collected_at = 5;
+  google.protobuf.Timestamp reported_at = 6;
+  // SourceFile is the name of the document the values came from.
+  string source_file = 7;
+  string notes = 8;
+  repeated Result results = 9;
+}

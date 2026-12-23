@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package bloodtest.v1;
+
+import "bloodtest/v1/types.proto";
+import "google/protobuf/timestamp.proto";
+
+// TestService manages the test catalogue and reads results by test.
+service TestService {
+  // ListTests returns the catalogue, ordered by panel then name.
+  rpc ListTests(ListTestsRequest) returns (ListTestsResponse);
+  // UpsertTest creates a test or replaces the one with the same code.
+  rpc UpsertTest(UpsertTestRequest) returns (UpsertTestResponse);
+  // ListResultsByTest returns the results of one test, oldest first.
+  rpc ListResultsByTest(ListResultsByTestRequest) returns (ListResultsByTestResponse);
+}
+
+message ListTestsRequest {}
+
+message ListTestsResponse {
+  repeated Test tests = 1;
+}
+
+message UpsertTestRequest {
+  Test test = 1;
+}
+
+message UpsertTestResponse {
+  Test test = 1;
+}
+
+message ListResultsByTestRequest {
+  string code = 1;
+  google.protobuf.Timestamp from = 2;
+  google.protobuf.Timestamp to = 3;
+}
+
+// TrendPoint is a result with the report fields a trend needs.
+message TrendPoint {
+  google.protobuf.Timestamp collected_at = 1;
+  string lab = 2;
+  Result result = 3;
+}
+
+message ListResultsByTestResponse {
+  Test test = 1;
+  repeated TrendPoint points = 2;
+}

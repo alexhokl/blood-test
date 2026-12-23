@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package bloodtest.v1;
+
+import "bloodtest/v1/types.proto";
+
+// ResultService manages the results of a report.
+service ResultService {
+  // AddResult adds a result to a report. A report holds at most one result
+  // per test.
+  rpc AddResult(AddResultRequest) returns (AddResultResponse);
+  // GetResult returns a result.
+  rpc GetResult(GetResultRequest) returns (GetResultResponse);
+  // UpdateResult replaces a result; its report cannot change.
+  rpc UpdateResult(UpdateResultRequest) returns (UpdateResultResponse);
+  // DeleteResult deletes a result.
+  rpc DeleteResult(DeleteResultRequest) returns (DeleteResultResponse);
+}
+
+message AddResultRequest {
+  uint64 report_id = 1;
+  Result result = 2;
+}
+
+message AddResultResponse {
+  Result result = 1;
+}
+
+message GetResultRequest {
+  uint64 id = 1;
+}
+
+message GetResultResponse {
+  Result result = 1;
+}
+
+message UpdateResultRequest {
+  // Result carries the id of the result to update and its new fields.
+  Result result = 1;
+}
+
+message UpdateResultResponse {
+  Result result = 1;
+}
+
+message DeleteResultRequest {
+  uint64 id = 1;
+}
+
+message DeleteResultResponse {}
