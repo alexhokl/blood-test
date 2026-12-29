@@ -9,7 +9,7 @@ includes:
     flatten: true
     vars:
       APP: blood-test
-      MAC_APP: blood-test.app
+      MAC_APP: blood_test.app
 
 tasks:
   build:
