@@ -19,7 +19,7 @@ class BloodTestApp extends StatelessWidget {
   /// The theme mode to start with, as stored by the settings page.
   final ThemeMode initialThemeMode;
 
-  static final _themes = themesFromSeed(Colors.blue);
+  static final _themes = themesFromSeed(appSeedColor);
 
   @override
   Widget build(BuildContext context) {
