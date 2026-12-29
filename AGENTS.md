@@ -108,7 +108,7 @@ changes. `task install-skill` symlinks it into `~/.agents/skills` and
 ## Flutter
 
 - Depends on `flutter_helper` (pinned by tag) for the gRPC channel, the
-  backend URL setting and common widgets. Material widgets come from
+  backend URL setting, the theme setting and common widgets. Material widgets come from
   `package:material_ui/material_ui.dart`.
 - The server address is entered in Settings, not compiled in. The app sends
   no credentials; being on the tailnet is the credential.

@@ -1,5 +1,6 @@
 import 'package:flutter_helper/config.dart' as helper;
 import 'package:flutter_helper/config.dart' show BuildInfo;
+import 'package:flutter_helper/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../services/blood_test_service.dart';
@@ -76,12 +77,14 @@ class _SettingsPageState extends State<SettingsPage> {
             ),
           ),
           const SizedBox(height: 24),
+          const ThemeModeField(),
+          const SizedBox(height: 24),
           Card(
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Text(
                 'Results are stored only on your server, which is reachable only over your tailnet. '
-                'The app keeps nothing on this device apart from the server address. '
+                'The app keeps nothing on this device apart from the server address and the theme. '
                 'The server database is not encrypted at rest.',
                 style: Theme.of(context).textTheme.bodyMedium,
               ),
